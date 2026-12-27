@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="nl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gedachtenis 2026</title>
+
+    <style>
+        :root {
+            --navy: #18324a;
+            --gold: #b99a5b;
+            --cream: #f7f4ed;
+            --paper: #fffefb;
+            --ink: #273746;
+            --line: #ded8c9;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: Georgia, "Times New Roman", serif;
+            max-width: 1180px;
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: 0;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(185, 154, 91, 0.12), transparent 28rem),
+                linear-gradient(135deg, #fbfaf6 0%, var(--cream) 100%);
+        }
+
+        .lied-titel {
+            margin: 0 0 16px;
+            color: var(--navy);
+            font-size: clamp(1.25rem, 2vw, 1.55rem);
+        }
+
+        .lied {
+            display: flex;
+            gap: 18px;
+            align-items: stretch;
+            margin: 12px 22px 44px;
+            padding: 18px;
+            overflow: hidden;
+            background: rgba(255, 254, 251, 0.92);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            box-shadow: 0 14px 36px rgba(24, 50, 74, 0.08);
+        }
+
+        .speler {
+            flex: 1 1 50%;
+            min-width: 0;
+            align-self: center;
+        }
+
+        .lied-tekst {
+            display: block;
+            flex: 1 1 50%;
+            min-width: 0;
+            height: auto;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            background: var(--paper);
+        }
+
+        .speler audio {
+            display: block;
+            width: 100%;
+            height: 54px;
+            margin: 0;
+        }
+
+        .speler video {
+            display: block;
+            width: 100%;
+            height: auto;
+            margin: 0;
+        }
+
+        .speler iframe {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border: 0;
+            border-radius: 12px;
+            background: #101820;
+        }
+
+        .alles-spelen {
+            display: grid;
+            grid-template-columns: auto minmax(260px, 420px) 1fr;
+            gap: 16px;
+            align-items: center;
+            margin: 24px 22px 46px;
+            padding: 16px;
+            background: rgba(24, 50, 74, 0.96);
+            border: 1px solid rgba(185, 154, 91, 0.65);
+            border-radius: 16px;
+            box-shadow: 0 14px 34px rgba(24, 50, 74, 0.22);
+            backdrop-filter: blur(8px);
+        }
+
+        .alles-spelen button {
+            min-height: 44px;
+            padding: 11px 16px;
+            border: 1px solid var(--gold);
+            border-radius: 999px;
+            background: var(--gold);
+            color: var(--navy);
+            font-family: Arial, sans-serif;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .lied-knoppen {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 8px;
+        }
+
+        .lied-knoppen button {
+            min-height: 40px;
+            padding: 9px 12px;
+            border: 1px solid rgba(185, 154, 91, 0.75);
+            border-radius: 9px;
+            background: #f7f4ed;
+            color: var(--navy);
+            font-size: 0.9rem;
+            text-align: left;
+        }
+
+        .lied-knoppen button:hover,
+        .lied-knoppen button[aria-pressed="true"] {
+            background: #e8d8b5;
+        }
+
+        .playlist-speler {
+            width: 100%;
+            min-width: 0;
+        }
+
+        #alles-spelen-speler,
+        #alles-spelen-youtube {
+            display: block;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            border-radius: 10px;
+            background: #101820;
+        }
+
+        #alles-spelen-audio {
+            display: block;
+            width: 100%;
+            height: 54px;
+        }
+
+        #alles-spelen-speler {
+            max-height: 230px;
+        }
+
+        #alles-spelen-youtube {
+            overflow: hidden;
+        }
+
+        #alles-spelen-youtube-player {
+            width: 100%;
+            height: 100%;
+        }
+
+        #alles-spelen-youtube iframe {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
+
+        #alles-spelen-speler[hidden],
+        #alles-spelen-audio[hidden],
+        #alles-spelen-youtube[hidden] {
+            display: none;
+        }
+
+        #alles-spelen-status {
+            margin: 0;
+            color: #f7f4ed;
+            font-family: Arial, sans-serif;
+            font-size: 0.9rem;
+        }
+
+        .alles-spelen button:focus-visible {
+            outline: 3px solid #fff;
+            outline-offset: 3px;
+        }
+
+        body > h1,
+        body > h2,
+        body > h4 {
+            margin-left: 22px;
+            margin-right: 22px;
+        }
+
+        body > h1 {
+            margin-top: 0;
+            padding: 54px 22px 28px;
+            color: var(--navy);
+            text-align: center;
+            background:
+                linear-gradient(135deg, #e8eef0, #f1e8d5);
+            border-radius: 0 0 24px 24px;
+            box-shadow: 0 12px 30px rgba(24, 50, 74, 0.16);
+            font-size: clamp(1.6rem, 3.4vw, 2.6rem);
+            letter-spacing: 0.02em;
+        }
+
+        body > h2 {
+            margin-top: 52px;
+            margin-bottom: 6px;
+            padding: 14px 18px 12px;
+            color: var(--navy);
+            border-left: 5px solid var(--gold);
+            background: linear-gradient(90deg, rgba(185, 154, 91, 0.13), transparent);
+            font-size: clamp(1.45rem, 3vw, 2rem);
+        }
+
+        body > h3 {
+            margin-left: 22px;
+            margin-right: 22px;
+        }
+
+        body > h4 {
+            color: #536170;
+            font-family: Arial, sans-serif;
+            font-weight: 500;
+        }
+
+        @media (max-width: 900px) {
+            .alles-spelen {
+                grid-template-columns: 1fr;
+            }
+
+            #alles-spelen-speler {
+                max-height: none;
+            }
+
+            .lied {
+                flex-direction: column;
+            }
+
+            .speler,
+            .lied-tekst {
+                width: 100%;
+                flex: initial;
+            }
+        }
+
+        @media (max-width: 800px) {
+            .lied {
+                flex-direction: column;
+                margin-left: 12px;
+                margin-right: 12px;
+            }
+
+            .speler {
+                width: 100%;
+            }
+
+            body > h1,
+            body > h2,
+            body > h3,
+            body > h4,
+            .alles-spelen {
+                margin-left: 12px;
+                margin-right: 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Epifanie: Openbaring van de Heer (Driekoningen)  </h1>
+<h3>Eerste zondag van het nieuwe jaar: 3 Januari 2027 </h3>
+<h3>Sint-Barbarakerk te Maldegem</h3>
+<h3>Jan Wauters leidt het Sint-Barbarakoor</h3>
+<h4>Koorleden zingen in om 10:15, 
+    dit is een half uur voor de aanvang van de plechtigheid.</h4>
+
+<div class="alles-spelen">
+    <button id="alles-spelen-knop" type="button">Alle beschikbare liederen achter elkaar spelen</button>
+    <div class="playlist-speler">
+        <video id="alles-spelen-speler" controls hidden></video>
+        <audio id="alles-spelen-audio" controls hidden></audio>
+        <div id="alles-spelen-youtube">
+            <div id="alles-spelen-youtube-player" aria-label="YouTube-afspeelvenster"></div>
+        </div>
+    </div>
+    <p id="alles-spelen-status" aria-live="polite"></p>
+    <div class="lied-knoppen" role="group" aria-label="Kies een lied om af te spelen">
+        <button type="button" data-lied-index="0" aria-pressed="false">NR01 — Intrede -Komt allen tezamen (ZJ218)</button>
+        <button type="button" data-lied-index="1" aria-pressed="false">NR02 — Kyrie Taizé</button>
+        <button type="button" data-lied-index="2" aria-pressed="false">NR03 — Gloria van Lourdes</button>
+        <button type="button" data-lied-index="3" aria-pressed="false">NR04 — Antwoordlied: Heden zal uw redder komen (ZJ 205)</button>
+        <!--<button type="button" data-lied-index="4" aria-pressed="false">NR05 — Alleluia (ZJ3b) </button>-->
+        <button type="button" data-lied-index="5" aria-pressed="false">NR06 — Eer zij God in onze dagen (ZJ221)</button>
+        <!--<button type="button" data-lied-index="6" aria-pressed="false">NR07 — Voorbede God van Liefde(ZJ11b )</button>-->
+        <button type="button" data-lied-index="7" aria-pressed="false">NR08 — Heilig (ZJ42)</button>
+        <button type="button" data-lied-index="8" aria-pressed="false">NR09 — Lam Gods (ZJ42)</button>
+        <button type="button" data-lied-index="9" aria-pressed="false">NR10 — Nu zijt wellekome (ZJ201)</button>
+        <button type="button" data-lied-index="10"  aria-pressed="false">NR11 — Ga in vrede</button>
+    </div>
+</div>
+
+<h2>Intredelied</h2>
+<h3 class="lied-titel">NR01 — Komt allen tezamen (ZJ 218)</h3>
+<h4>Strofen 1, 2 en 3.</h4>
+
+<div class="lied" data-lied-index="0" data-youtube-id="l2klVDkk4QQ">
+    <div class="speler">
+        <iframe
+            src="https://www.youtube.com/embed/l2klVDkk4QQ"
+            title="NR01 — Bevrijd ons, Heer op YouTube"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+        </iframe>
+        <p>
+            <a href="https://www.youtube.com/watch?v=l2klVDkk4QQ"
+               target="_blank" rel="noopener noreferrer">
+                Bekijk NR01 — Komt allen tezamen op YouTube
+            </a>
+        </p>
+    </div>
+    <iframe class="lied-tekst"
+            src="NR01_ZJ218_KomtAllenTezamen.html"
+            title="Tekst NR01 — Komt allen tezamen">
+    </iframe>
+</div>
+
+<h2>Kyrie eleison</h2>
+<h3 class="lied-titel">NR02 — Kyrie eleison (Taizé)</h3>
+<h4>De gezongen versie wijkt af van de partituur omdat men telkens Kyrie zingt, terwijl wij ook Christe bezingen</h4>
+
+<div class="lied" data-lied-index="1">
+    <div class="speler">
+        <video controls preload="metadata" style="width: 100%;">
+            <source src="NR02_TAIZE_Kyrie.mp4" type="video/mp4">
+            Je browser ondersteunt het afspelen van video's niet.
+        </video>
+        <p>
+            <a href="NR02_TAIZE_Kyrie.mp4"
+               target="_blank" rel="noopener noreferrer">
+                Bekijk NR02 — Kyrie eleison in een nieuw tabblad
+            </a>
+        </p>
+    </div>
+
+    <div style="width: 100%; align-self: start;">
+        <img src="NR02_TAIZE_Kyrie.png"
+             alt="Partituur NR02 — Kyrie eleison"
+             style="width: 100%;
+                    height: auto;
+                    display: block;
+                    object-fit: contain;
+                    border: 1px solid #ddd;
+                    border-radius: 12px;
+                    box-sizing: border-box;">
+    </div>
+</div>
+
+<h2>Gloria van Lourdes</h2>
+<div class="lied" data-lied-index="2">
+    <div class="speler">
+        <video controls preload="metadata" style="width: 100%;">
+            <source src="NR03_LOURDES_Gloria.mp4" type="video/mp4">
+            Je browser ondersteunt het afspelen van video's niet.
+        </video>
+        <p>
+            <a href="NR03_LOURDES_Gloria.mp4"
+               target="_blank" rel="noopener noreferrer">
+            </a>
+        </p>
+    </div>
+
+    <div style="width: 100%; align-self: start;">
+        <img src="NR03_LOURDES_Gloria.png"
+             alt="Partituur NR03 — Gloria Lourdes"
+             style="width: 100%;
+                    height: auto;
+                    display: block;
+                    object-fit: contain;
+                    border: 1px solid #ddd;
+                    border-radius: 12px;
+                    box-sizing: border-box;">
+    </div>
+</div>
+
+<h2>Antwoordlied</h2>
+<h3 class="lied-titel">NR04 — Heden zal uw Redder komen (ZJ 205)</h3>
+<h4>Strofen 1 en 4.</h4>
+
+<div class="lied" data-lied-index="3" data-youtube-id="FJbIE_5-i3c">
+    <div class="speler">
+        <iframe
+            src="https://www.youtube.com/embed/FJbIE_5-i3c"
+            title="NR04 — Heden zal uw Redder komen op YouTube"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+        </iframe>
+        <p>
+            <a href="https://www.youtube.com/watch?v=FJbIE_5-i3c"
+               target="_blank" rel="noopener noreferrer">
+                Bekijk NR04 — Heden zal uw Redder komen rechtstreeks op YouTube
+            </a>
+        </p>
+    </div>
+
+    <iframe class="lied-tekst"
+            src="NR04_ZJ205_HedenZalUwRedderKomen.html"
+            title="Tekst NR04 — Heden zal uw Redder komen">
+    </iframe>
+</div>
+
+
+<h2>Alleluia</h2>
+<h3 class="lied-titel">NR05 — Alleluia: Ik verkondig u een blijde boodschap (ZJ 03b, p. 27)</h3>
+
+<div class="lied" data-lied-index="4">
+    <div class="speler">
+        <p>Voor dit lied is geen geluidsopname beschikbaar.</p>
+    </div>
+
+    <div style="width: 100%; align-self: start;">
+        <img src="NR05_ZJ3b_Alleluia.png"
+             alt="Partituur NR05 — Alleluia"
+             style="width: 100%;
+                    height: auto;
+                    display: block;
+                    object-fit: contain;
+                    border: 1px solid #ddd;
+                    border-radius: 12px;
+                    box-sizing: border-box;">
+    </div>
+</div>
+
+<h2>Acclamatie na het evangelie</h2>
+<h4>  strofe 3 en het refrein </h3> 
+<div class="lied" data-lied-index="5" data-youtube-id="xFRKCq5tvBk">
+    <div class="speler">
+        <iframe
+            src="https://www.youtube.com/embed/xFRKCq5tvBk"
+            title="NR06 — Eer zij God in onze dagen op YouTube"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+        </iframe>
+        <p>
+            <a href="https://www.youtube.com/watch?v=xFRKCq5tvBk"
+               target="_blank" rel="noopener noreferrer">
+                Bekijk NR06 — Eer zij God in onze dagen rechtstreeks op YouTube
+            </a>
+        </p>
+    </div>
+
+    <iframe class="lied-tekst"
+            src="NR06_ZJ221_EerZijGod.html"
+            title="Tekst NR06 — Eer zij God in onze dagen">
+    </iframe>
+</div>
+
+<h2>Voorbede</h2>
+<h3 class="lied-titel">NR07 — God van Liefde (ZJ 11b, p.66)</h3>
+
+<div class="lied" data-lied-index="6">
+    <div class="speler">
+        <p>Voor dit lied is geen geluidsopname beschikbaar.</p>
+    </div>
+
+    <div style="width: 100%; align-self: start;">
+        <img src="NR07_ZJ11b_GodvanLiefde.png"
+             alt="Partituur NR07 — God van Liefde"
+             style="width: 100%;
+                    height: auto;
+                    display: block;
+                    object-fit: contain;
+                    border: 1px solid #ddd;
+                    border-radius: 12px;
+                    box-sizing: border-box;">
+    </div>
+</div>
+
+
+<h2>Heilig</h2>
+<h3 class="lied-titel">NR08 — Heilig (ZJ 42, p.271)</h3>
+
+<div class="lied" data-lied-index="7">
+    <div class="speler">
+        <video controls preload="metadata" style="width: 100%;">
+            <source src="NR08_ZJ42_Heilig.mp4" type="video/mp4">
+        </video>
+        <p>
+            <a href="NR08_ZJ42_Heilig.mp4"
+               target="_blank" rel="noopener noreferrer">
+                Bekijk NR08 — Heilig in een nieuw tabblad
+            </a>
+        </p>
+    </div>
+
+    <div style="width: 100%; align-self: start;">
+        <img src="NR08_ZJ42_Heilig.png"
+             alt="Partituur NR08 — Heilig"
+             style="width: 100%;
+                    height: auto;
+                    display: block;
+                    object-fit: contain;
+                    border: 1px solid #ddd;
+                    border-radius: 12px;
+                    box-sizing: border-box;">
+    </div>
+</div>
+
+<h2>Lam Gods</h2>
+<h3 class="lied-titel">NR09 — Lam Gods (ZJ 42, p.271-272)</h3>
+
+<div class="lied" data-lied-index="8">
+    <div class="speler">
+        <video controls preload="metadata" style="width: 100%;">
+            <source src="NR09_ZJ42_LamGods.mp4" type="video/mp4">
+        </video>
+        <p>
+            <a href="NR09_ZJ42_LamGods.mp4"
+               target="_blank" rel="noopener noreferrer">
+                Bekijk NR09 — Lam Gods in een nieuw tabblad
+            </a>
+        </p>
+    </div>
+
+    <div style="width: 100%; align-self: start;">
+        <img src="NR09_ZJ42_LamGods.jpg"
+             alt="Partituur NR09 — Lam Gods"
+             style="width: 100%;
+                    height: auto;
+                    display: block;
+                    object-fit: contain;
+                    border: 1px solid #ddd;
+                    border-radius: 12px;
+                    box-sizing: border-box;">
+    </div>
+</div>
+<h2>Communielied</h2>
+<h3 class="lied-titel">NR10 — Nu zijt wellekome (ZJ 201)</h3>
+<h4>Strofen 1, 2 en 4.</h4>
+
+<div class="lied" data-lied-index="9" data-youtube-id="SKs_u_sydf0">
+    <div class="speler">
+        <iframe
+            src="https://www.youtube.com/embed/SKs_u_sydf0"
+            title="NR10 — Nu zijt wellekome op YouTube"
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen>
+        </iframe>
+        <p>
+            <a href="https://www.youtube.com/watch?v=SKs_u_sydf0"
+               target="_blank" rel="noopener noreferrer">
+                Bekijk NR10 — Nu zijt wellekome rechtstreeks op YouTube
+            </a>
+        </p>
+    </div>
+
+    <iframe class="lied-tekst"
+            src="NR10_ZJ201_NuZijtWellekome.html"
+            title="Tekst NR10 — Nu zijt wellekome">
+    </iframe>
+</div>
+
+<h2>Zending</h2>
+<h3 class="lied-titel">NR11 — Ga in vrede (misblaadje)</h3>
+<div class="lied" data-lied-index="10" data-youtube-id="iyBX_oUgrGI">
+    <div class="speler">
+        <iframe src="https://www.youtube.com/embed/iyBX_oUgrGI"
+                title="NR11 — Ga in vrede op YouTube"
+                loading="lazy"
+                referrerpolicy="strict-origin-when-cross-origin"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowfullscreen></iframe>
+        <p>
+            <a href="https://www.youtube.com/watch?v=iyBX_oUgrGI"
+               target="_blank" rel="noopener noreferrer">
+                Bekijk NR11 — Ga in vrede rechtstreeks op YouTube
+            </a>
+        </p>
+    </div>
+    <iframe class="lied-tekst"
+            src="NR11_ZEND_GaInVrede.html"
+            title="Tekst NR11 — Ga in vrede"></iframe>
+</div>
+
+
+
+
+
+
+<script>
+    const liedTekstFrames = Array.from(document.querySelectorAll('.lied-tekst'));
+
+    function pasLiedTekstHoogteAan(frame) {
+        const documentInFrame = frame.contentDocument;
+        if (!documentInFrame?.documentElement) {
+            return;
+        }
+
+        frame.style.height = '0px';
+        const inhoudHoogte = Math.max(
+            documentInFrame.documentElement.scrollHeight,
+            documentInFrame.body?.scrollHeight ?? 0
+        );
+        frame.style.height = `${inhoudHoogte + 4}px`;
+    }
+
+    liedTekstFrames.forEach(frame => {
+        frame.addEventListener('load', () => pasLiedTekstHoogteAan(frame));
+        if (frame.contentDocument?.readyState === 'complete') {
+            pasLiedTekstHoogteAan(frame);
+        }
+    });
+
+    window.addEventListener('resize', () => {
+        window.requestAnimationFrame(() => {
+            liedTekstFrames.forEach(pasLiedTekstHoogteAan);
+        });
+    });
+
+    const liederen = Array.from(document.querySelectorAll('.lied[data-lied-index]'))
+        .sort((eerste, tweede) => Number(eerste.dataset.liedIndex) - Number(tweede.dataset.liedIndex))
+        .map(lied => {
+        const source = lied.querySelector('.speler source[type="video/mp4"]');
+        if (source) {
+            return { type: 'video', src: source.getAttribute('src') };
+        }
+        const audioSource = lied.querySelector('.speler source[type="audio/mpeg"]');
+        if (audioSource) {
+            return { type: 'audio', src: audioSource.getAttribute('src') };
+        }
+        if (lied.dataset.youtubeId) {
+            const startSeconds = lied.dataset.startSeconds ? Number(lied.dataset.startSeconds) : undefined;
+            const endSeconds = lied.dataset.endSeconds ? Number(lied.dataset.endSeconds) : undefined;
+            return { type: 'youtube', videoId: lied.dataset.youtubeId, startSeconds, endSeconds };
+        }
+        return null;
+    });
+
+    const knop = document.getElementById('alles-spelen-knop');
+    const speler = document.getElementById('alles-spelen-speler');
+    const audioSpeler = document.getElementById('alles-spelen-audio');
+    const youtubeContainer = document.getElementById('alles-spelen-youtube');
+    const youtubeTarget = document.getElementById('alles-spelen-youtube-player');
+    const status = document.getElementById('alles-spelen-status');
+    const liedKnoppen = Array.from(document.querySelectorAll('.lied-knoppen button'));
+    let huidigLied = 0;
+    let aanHetSpelen = false;
+    let allesAfspelen = false;
+    let youtubeApiLoadFailed = false;
+    let youtubePlaybackPendingIndex = null;
+    let youtubePlayer = null;
+    let youtubePlayerReady = false;
+    let youtubeLoadPending = false;
+
+    function laadYouTubeLied(lied) {
+        const video = { videoId: lied.videoId };
+        if (lied.startSeconds !== undefined) {
+            video.startSeconds = lied.startSeconds;
+        }
+        if (lied.endSeconds !== undefined) {
+            video.endSeconds = lied.endSeconds;
+        }
+        youtubePlayer.loadVideoById(video);
+    }
+
+    function selecteerLied(index) {
+        liedKnoppen.forEach((liedKnop, knopIndex) => {
+            liedKnop.setAttribute('aria-pressed', String(knopIndex === index));
+        });
+    }
+
+    function stopAfspelen(melding) {
+        youtubePlaybackPendingIndex = null;
+        youtubeLoadPending = false;
+        aanHetSpelen = false;
+        allesAfspelen = false;
+        knop.textContent = 'Alle beschikbare liederen achter elkaar spelen';
+        status.textContent = melding;
+    }
+
+    function liedAfgelopen() {
+        if (allesAfspelen && huidigLied + 1 < liederen.length) {
+            speelLied(huidigLied + 1, true);
+            return;
+        }
+
+        const laatsteLied = huidigLied === liederen.length - 1;
+        aanHetSpelen = false;
+        allesAfspelen = false;
+        if (laatsteLied) {
+            huidigLied = 0;
+            knop.textContent = 'Alle beschikbare liederen opnieuw spelen';
+            status.textContent = 'Alle liederen zijn afgespeeld.';
+        } else {
+            knop.textContent = 'Alle beschikbare liederen achter elkaar spelen';
+            status.textContent = 'Dit lied is afgelopen.';
+        }
+    }
+
+    async function speelLied(index, speelVolgende = false) {
+        const lied = liederen[index];
+        if (!lied) {
+            stopAfspelen('Dit lied is niet beschikbaar.');
+            return;
+        }
+
+        huidigLied = index;
+        allesAfspelen = speelVolgende;
+        selecteerLied(index);
+        status.textContent = `Lied ${index + 1} van ${liederen.length}: ${liedKnoppen[index].textContent}`;
+
+        if (lied.type === 'audio') {
+            await speelAudioLied(lied);
+            return;
+        }
+
+        if (lied.type === 'youtube') {
+            speler.pause();
+            speler.removeAttribute('src');
+            speler.load();
+            speler.hidden = true;
+            audioSpeler.pause();
+            audioSpeler.removeAttribute('src');
+            audioSpeler.load();
+            audioSpeler.hidden = true;
+            youtubeContainer.hidden = false;
+            youtubeLoadPending = true;
+
+            if (youtubeApiLoadFailed) {
+                stopAfspelen(`YouTube kon niet worden geladen. Gebruik de link bij ${liedKnoppen[index].textContent}.`);
+                return;
+            }
+            if (!youtubePlayerReady) {
+                youtubePlaybackPendingIndex = index;
+                status.textContent = 'YouTube-speler wordt geladen...';
+                return;
+            }
+            laadYouTubeLied(lied);
+            return;
+        }
+
+        youtubePlaybackPendingIndex = null;
+        youtubeLoadPending = false;
+        if (youtubePlayerReady) {
+            youtubePlayer.pauseVideo();
+        }
+        audioSpeler.pause();
+        audioSpeler.removeAttribute('src');
+        audioSpeler.load();
+        audioSpeler.hidden = true;
+        youtubeContainer.hidden = true;
+        speler.hidden = false;
+        speler.src = lied.src;
+
+        try {
+            await speler.play();
+        } catch (error) {
+            stopAfspelen('Het afspelen kon niet worden gestart.');
+        }
+    }
+
+    async function speelAudioLied(lied) {
+        youtubePlaybackPendingIndex = null;
+        youtubeLoadPending = false;
+        speler.pause();
+        speler.removeAttribute('src');
+        speler.load();
+        speler.hidden = true;
+        if (youtubePlayerReady) {
+            youtubePlayer.pauseVideo();
+        }
+        youtubeContainer.hidden = true;
+        audioSpeler.hidden = false;
+        audioSpeler.src = lied.src;
+
+        try {
+            await audioSpeler.play();
+        } catch (error) {
+            stopAfspelen('Het afspelen kon niet worden gestart.');
+        }
+    }
+
+    knop.addEventListener('click', () => {
+        if (aanHetSpelen) {
+            const huidig = liederen[huidigLied];
+            if (huidig?.type === 'youtube') {
+                youtubePlaybackPendingIndex = null;
+                if (youtubePlayerReady) {
+                    youtubePlayer.pauseVideo();
+                }
+            } else if (huidig?.type === 'audio') {
+                audioSpeler.pause();
+            } else {
+                speler.pause();
+            }
+            stopAfspelen('Afspelen gestopt.');
+            return;
+        }
+
+        if (liederen.length === 0) {
+            status.textContent = 'Geen liederen beschikbaar.';
+            return;
+        }
+
+        aanHetSpelen = true;
+        knop.textContent = 'Stoppen';
+        speelLied(huidigLied, true);
+    });
+
+    liedKnoppen.forEach(liedKnop => {
+        liedKnop.addEventListener('click', () => {
+            aanHetSpelen = true;
+            knop.textContent = 'Stoppen';
+            speelLied(Number(liedKnop.dataset.liedIndex));
+        });
+    });
+
+    window.onYouTubeIframeAPIReady = () => {
+        const playerVars = { enablejsapi: 1 };
+        if (window.location.origin !== 'null') {
+            playerVars.origin = window.location.origin;
+        }
+
+        youtubePlayer = new YT.Player(youtubeTarget, {
+            width: '100%',
+            height: '100%',
+            videoId: liederen.find(lied => lied?.type === 'youtube').videoId,
+            playerVars,
+            events: {
+                onReady: event => {
+                    youtubePlayerReady = true;
+                    const frame = event.target.getIframe();
+                    frame.title = 'YouTube-afspeelvenster';
+                    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+                    if (youtubePlaybackPendingIndex !== null) {
+                        const lied = liederen[youtubePlaybackPendingIndex];
+                        youtubePlaybackPendingIndex = null;
+                        youtubeLoadPending = true;
+                        laadYouTubeLied(lied);
+                    }
+                },
+                onStateChange: event => {
+                    const lied = liederen[huidigLied];
+                    if (lied?.type !== 'youtube') return;
+
+                    // Negeer vertraagde meldingen van de vorige video.
+                    const url = event.target.getVideoUrl();
+                    if (!url || new URL(url, document.baseURI).searchParams.get('v') !== lied.videoId) return;
+                    if (event.target.getPlayerState() !== event.data) return;
+
+                    if (event.data === YT.PlayerState.PLAYING) {
+                        youtubeLoadPending = false;
+                        aanHetSpelen = true;
+                        knop.textContent = 'Stoppen';
+                        status.textContent = `Lied ${huidigLied + 1} van ${liederen.length}: ${liedKnoppen[huidigLied].textContent}`;
+                    } else if (event.data === YT.PlayerState.ENDED) {
+                        // Pas na PLAYING mag dit lied één keer doorschakelen.
+                        if (youtubeLoadPending || !aanHetSpelen) return;
+                        liedAfgelopen();
+                    } else if (
+                        event.data === YT.PlayerState.PAUSED &&
+                        !youtubeLoadPending &&
+                        aanHetSpelen
+                    ) {
+                        stopAfspelen(`${liedKnoppen[huidigLied].textContent} is gepauzeerd.`);
+                    }
+                },
+                onError: () => {
+                    if (liederen[huidigLied]?.type === 'youtube' && aanHetSpelen) {
+                        stopAfspelen(`YouTube kon ${liedKnoppen[huidigLied].textContent} niet afspelen. Gebruik de link bij het lied.`);
+                    }
+                }
+            }
+        });
+    };
+
+    const youtubeApiScript = document.createElement('script');
+    youtubeApiScript.src = 'https://www.youtube.com/iframe_api';
+    youtubeApiScript.async = true;
+    youtubeApiScript.onerror = () => {
+        youtubeApiLoadFailed = true;
+        if (youtubePlaybackPendingIndex !== null) {
+            const liedNaam = liedKnoppen[youtubePlaybackPendingIndex].textContent;
+            stopAfspelen(`YouTube kon niet worden geladen. Gebruik de link bij ${liedNaam}.`);
+        }
+    };
+    document.head.appendChild(youtubeApiScript);
+
+    speler.addEventListener('play', () => {
+        aanHetSpelen = true;
+    });
+
+    speler.addEventListener('ended', () => {
+        liedAfgelopen();
+    });
+
+    audioSpeler.addEventListener('play', () => {
+        aanHetSpelen = true;
+    });
+
+    audioSpeler.addEventListener('ended', () => {
+        liedAfgelopen();
+    });
+</script>
+</body>
+</html>
