@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gedachtenis 2026</title>
+    <title>Epifanie (Driekoningen) 2027</title>
 
     <style>
         :root {
@@ -644,13 +644,9 @@
         });
     });
 
-    // De index uit de HTML blijft behouden, ook zonder knop of opname.
-    const liederen = [];
-    document.querySelectorAll('.lied[data-lied-index]').forEach(blok => {
-        liederen[Number(blok.dataset.liedIndex)] = leesOpname(blok);
-    });
-
-    function leesOpname(lied) {
+    const liederen = Array.from(document.querySelectorAll('.lied[data-lied-index]'))
+        .sort((eerste, tweede) => Number(eerste.dataset.liedIndex) - Number(tweede.dataset.liedIndex))
+        .map(lied => {
         const source = lied.querySelector('.speler source[type="video/mp4"]');
         if (source) {
             return { type: 'video', src: source.getAttribute('src') };
@@ -664,15 +660,8 @@
             const endSeconds = lied.dataset.endSeconds ? Number(lied.dataset.endSeconds) : undefined;
             return { type: 'youtube', videoId: lied.dataset.youtubeId, startSeconds, endSeconds };
         }
-        return null; // Lege positie, bijvoorbeeld NR05 of NR07.
-    }
-
-    function volgendeOpname(vanaf) {
-        for (let i = vanaf; i < liederen.length; i++) {
-            if (liederen[i]) return i;
-        }
-        return -1;
-    }
+        return null;
+    });
 
     const knop = document.getElementById('alles-spelen-knop');
     const speler = document.getElementById('alles-spelen-speler');
@@ -681,14 +670,7 @@
     const youtubeTarget = document.getElementById('alles-spelen-youtube-player');
     const status = document.getElementById('alles-spelen-status');
     const liedKnoppen = Array.from(document.querySelectorAll('.lied-knoppen button'));
-    const knopPerIndex = new Map(liedKnoppen.map(knop => [Number(knop.dataset.liedIndex), knop]));
-
-    function liedNaam(index) {
-        return knopPerIndex.get(index)?.textContent.trim() || 'NR' + String(index + 1).padStart(2, '0');
-    }
-
     let huidigLied = 0;
-    let speelPoging = 0;
     let aanHetSpelen = false;
     let allesAfspelen = false;
     let youtubeApiLoadFailed = false;
@@ -709,13 +691,12 @@
     }
 
     function selecteerLied(index) {
-        liedKnoppen.forEach(liedKnop => {
-            liedKnop.setAttribute('aria-pressed', String(Number(liedKnop.dataset.liedIndex) === index));
+        liedKnoppen.forEach((liedKnop, knopIndex) => {
+            liedKnop.setAttribute('aria-pressed', String(knopIndex === index));
         });
     }
 
     function stopAfspelen(melding) {
-        speelPoging++;
         youtubePlaybackPendingIndex = null;
         youtubeLoadPending = false;
         aanHetSpelen = false;
@@ -725,23 +706,25 @@
     }
 
     function liedAfgelopen() {
-        const volgende = volgendeOpname(huidigLied + 1);
-        if (allesAfspelen && volgende !== -1) {
-            speelLied(volgende, true);
+        if (allesAfspelen && huidigLied + 1 < liederen.length) {
+            speelLied(huidigLied + 1, true);
             return;
         }
-        const reeksKlaar = allesAfspelen;
-        stopAfspelen(reeksKlaar ? 'Alle beschikbare liederen zijn afgespeeld.' : 'Dit lied is afgelopen.');
-        if (reeksKlaar || volgende === -1) {
+
+        const laatsteLied = huidigLied === liederen.length - 1;
+        aanHetSpelen = false;
+        allesAfspelen = false;
+        if (laatsteLied) {
             huidigLied = 0;
             knop.textContent = 'Alle beschikbare liederen opnieuw spelen';
-            selecteerLied(-1);
+            status.textContent = 'Alle liederen zijn afgespeeld.';
+        } else {
+            knop.textContent = 'Alle beschikbare liederen achter elkaar spelen';
+            status.textContent = 'Dit lied is afgelopen.';
         }
     }
 
     async function speelLied(index, speelVolgende = false) {
-        const poging = ++speelPoging;
-        if (speelVolgende) index = volgendeOpname(index);
         const lied = liederen[index];
         if (!lied) {
             stopAfspelen('Dit lied is niet beschikbaar.');
@@ -751,10 +734,10 @@
         huidigLied = index;
         allesAfspelen = speelVolgende;
         selecteerLied(index);
-        status.textContent = `Lied ${index + 1} van ${liederen.length}: ${liedNaam(index)}`;
+        status.textContent = `Lied ${index + 1} van ${liederen.length}: ${liedKnoppen[index].textContent}`;
 
         if (lied.type === 'audio') {
-            await speelAudioLied(lied, poging);
+            await speelAudioLied(lied);
             return;
         }
 
@@ -771,7 +754,7 @@
             youtubeLoadPending = true;
 
             if (youtubeApiLoadFailed) {
-                stopAfspelen(`YouTube kon niet worden geladen. Gebruik de link bij ${liedNaam(index)}.`);
+                stopAfspelen(`YouTube kon niet worden geladen. Gebruik de link bij ${liedKnoppen[index].textContent}.`);
                 return;
             }
             if (!youtubePlayerReady) {
@@ -799,12 +782,11 @@
         try {
             await speler.play();
         } catch (error) {
-            if (poging !== speelPoging) return;
             stopAfspelen('Het afspelen kon niet worden gestart.');
         }
     }
 
-    async function speelAudioLied(lied, poging) {
+    async function speelAudioLied(lied) {
         youtubePlaybackPendingIndex = null;
         youtubeLoadPending = false;
         speler.pause();
@@ -821,7 +803,6 @@
         try {
             await audioSpeler.play();
         } catch (error) {
-            if (poging !== speelPoging) return;
             stopAfspelen('Het afspelen kon niet worden gestart.');
         }
     }
@@ -843,7 +824,7 @@
             return;
         }
 
-        if (volgendeOpname(0) === -1) {
+        if (liederen.length === 0) {
             status.textContent = 'Geen liederen beschikbaar.';
             return;
         }
@@ -862,8 +843,6 @@
     });
 
     window.onYouTubeIframeAPIReady = () => {
-        const eersteVideo = liederen.find(lied => lied?.type === 'youtube');
-        if (!eersteVideo) return;
         const playerVars = { enablejsapi: 1 };
         if (window.location.origin !== 'null') {
             playerVars.origin = window.location.origin;
@@ -872,7 +851,7 @@
         youtubePlayer = new YT.Player(youtubeTarget, {
             width: '100%',
             height: '100%',
-            videoId: eersteVideo.videoId,
+            videoId: liederen.find(lied => lied?.type === 'youtube').videoId,
             playerVars,
             events: {
                 onReady: event => {
@@ -900,16 +879,22 @@
                         youtubeLoadPending = false;
                         aanHetSpelen = true;
                         knop.textContent = 'Stoppen';
-                        status.textContent = `Lied ${huidigLied + 1} van ${liederen.length}: ${liedNaam(huidigLied)}`;
+                        status.textContent = `Lied ${huidigLied + 1} van ${liederen.length}: ${liedKnoppen[huidigLied].textContent}`;
                     } else if (event.data === YT.PlayerState.ENDED) {
                         // Pas na PLAYING mag dit lied één keer doorschakelen.
                         if (youtubeLoadPending || !aanHetSpelen) return;
                         liedAfgelopen();
+                    } else if (
+                        event.data === YT.PlayerState.PAUSED &&
+                        !youtubeLoadPending &&
+                        aanHetSpelen
+                    ) {
+                        stopAfspelen(`${liedKnoppen[huidigLied].textContent} is gepauzeerd.`);
                     }
                 },
                 onError: () => {
                     if (liederen[huidigLied]?.type === 'youtube' && aanHetSpelen) {
-                        stopAfspelen(`YouTube kon ${liedNaam(huidigLied)} niet afspelen. Gebruik de link bij het lied.`);
+                        stopAfspelen(`YouTube kon ${liedKnoppen[huidigLied].textContent} niet afspelen. Gebruik de link bij het lied.`);
                     }
                 }
             }
@@ -922,8 +907,8 @@
     youtubeApiScript.onerror = () => {
         youtubeApiLoadFailed = true;
         if (youtubePlaybackPendingIndex !== null) {
-            const naam = liedNaam(youtubePlaybackPendingIndex);
-            stopAfspelen(`YouTube kon niet worden geladen. Gebruik de link bij ${naam}.`);
+            const liedNaam = liedKnoppen[youtubePlaybackPendingIndex].textContent;
+            stopAfspelen(`YouTube kon niet worden geladen. Gebruik de link bij ${liedNaam}.`);
         }
     };
     document.head.appendChild(youtubeApiScript);
@@ -933,7 +918,7 @@
     });
 
     speler.addEventListener('ended', () => {
-        if (aanHetSpelen && liederen[huidigLied]?.type === 'video' && speler.ended) liedAfgelopen();
+        liedAfgelopen();
     });
 
     audioSpeler.addEventListener('play', () => {
@@ -941,7 +926,7 @@
     });
 
     audioSpeler.addEventListener('ended', () => {
-        if (aanHetSpelen && liederen[huidigLied]?.type === 'audio' && audioSpeler.ended) liedAfgelopen();
+        liedAfgelopen();
     });
 </script>
 </body>
